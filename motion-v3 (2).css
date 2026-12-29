@@ -1,0 +1,146 @@
+/* ============================================================
+   SAMAS CART — MOTION v3 (animation-only upgrade)
+   Resting state = delivered v2 design, pixel for pixel.
+   Only transform / opacity / clip-path / filter / shadow animate.
+   No layout, color, typography, spacing or content changes.
+   ============================================================ */
+:root{
+  --m-ease:cubic-bezier(.22,1,.36,1);          /* primary reveal */
+  --m-ease-out:cubic-bezier(.16,1,.3,1);       /* entrances */
+  --m-ease-spring:cubic-bezier(.34,1.4,.4,1);  /* micro pops */
+  --m-fast:.22s; --m-med:.45s; --m-slow:.85s; --m-hero:1.05s;
+  --m-stagger:80ms;
+}
+
+/* ---------- unified scroll reveals (settle = v2 resting) ---------- */
+.reveal{opacity:0;transform:translateY(30px) scale(.995);
+  transition:opacity var(--m-slow) var(--m-ease),transform var(--m-slow) var(--m-ease);
+  will-change:opacity,transform}
+.reveal.in{opacity:1;transform:none}
+.reveal-img{clip-path:inset(0 0 100% 0);
+  transition:clip-path 1.15s var(--m-ease);will-change:clip-path}
+.reveal-img.in{clip-path:inset(0 0 0 0)}
+/* no img transform here: v2 crop variants own their scale at rest */
+
+/* ---------- hero sequence (one-time, settles to v2) ---------- */
+.hero .eyebrow{animation:mFadeDown var(--m-slow) var(--m-ease-out) .05s both}
+.hero-title .w>span{animation:mWordUp var(--m-hero) var(--m-ease-out) both}
+.hero .lead{animation:mFadeUp var(--m-slow) var(--m-ease-out) .45s both}
+.hero-cta{animation:mFadeUp var(--m-slow) var(--m-ease-out) .58s both}
+.hero-meta{animation:mFadeUp var(--m-slow) var(--m-ease-out) .72s both}
+.hero-photo.main{animation:mMaskIn 1.2s var(--m-ease) .1s both}
+.hero-photo.main img{animation:mHeroSettle 2.6s var(--m-ease) both}
+.hero-photo.inset{animation:mFadeIn 1.1s var(--m-ease-out) .55s both}
+.hero-photo.inset img{animation:mInsetIn 1.1s var(--m-ease-out) .55s both}
+.hero-card-note{animation:mNoteIn .9s var(--m-ease-spring) .85s both}
+.trust-item{transition:opacity var(--m-slow) var(--m-ease),transform var(--m-slow) var(--m-ease)}
+@keyframes mWordUp{from{transform:translateY(112%) rotate(2deg)}to{transform:none}}
+@keyframes mFadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes mFadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes mMaskIn{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes mHeroSettle{from{transform:scale(1.13)}to{transform:scale(1)}}
+@keyframes mInsetIn{from{opacity:0;transform:translateY(44px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes mNoteIn{from{opacity:0;transform:translateY(18px) scale(.95)}to{opacity:1;transform:none}}
+
+/* ---------- page transition (route change only) ---------- */
+.route-in{animation:mRouteIn .55s var(--m-ease-out) both}
+@keyframes mRouteIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.demo-bar{animation:mBarIn .7s var(--m-ease-out) both}
+@keyframes mBarIn{from{transform:translateY(-100%)}to{transform:none}}
+.site-header{animation:mFadeDown .7s var(--m-ease-out) both}
+
+/* ---------- micro-interactions ---------- */
+.btn{transition:transform var(--m-fast) var(--m-ease),box-shadow var(--m-med) var(--m-ease),
+  background var(--m-fast),color var(--m-fast),border-color var(--m-fast)}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.97);transition-duration:.08s}
+.icon-btn,.pill-btn{transition:transform var(--m-fast) var(--m-ease-spring),border-color var(--m-fast),background var(--m-fast)}
+.icon-btn:hover{transform:translateY(-2px) scale(1.05)}
+.icon-btn:active,.pill-btn:active{transform:scale(.92);transition-duration:.08s}
+.main-nav button{transition:color var(--m-fast),background var(--m-fast)}
+.main-nav button::after{transition:transform var(--m-med) var(--m-ease)}
+.chip{transition:transform var(--m-fast) var(--m-ease-spring),background var(--m-fast),color var(--m-fast),border-color var(--m-fast)}
+.chip:hover{transform:translateY(-2px)}
+.chip:active{transform:scale(.95)}
+.chip.active{animation:mPop .4s var(--m-ease-spring)}
+@keyframes mPop{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.card{transition:transform var(--m-med) var(--m-ease)}
+.card:hover{transform:translateY(-6px)}
+.editorial-grid .card:hover{transform:translateY(-6px)}
+.card-art img{transition:transform .9s var(--m-ease)}
+.card:hover .card-art img{transform:scale(1.08)}
+.wish-toggle{transition:transform var(--m-fast) var(--m-ease-spring),color var(--m-fast)}
+.wish-toggle:hover{transform:scale(1.14)}
+.wish-toggle:active{transform:scale(.85)}
+.wish-toggle.on{animation:mHeart .45s var(--m-ease-spring)}
+@keyframes mHeart{0%{transform:scale(.6)}55%{transform:scale(1.3)}100%{transform:scale(1)}}
+.cat-label{transition:transform var(--m-med) var(--m-ease)}
+.cat-card:hover .cat-label{transform:translateY(-6px)}
+.step{transition:transform var(--m-med) var(--m-ease),opacity var(--m-slow) var(--m-ease)}
+.steps-rail .step:hover{transform:translateY(-6px)}
+input.input,select.input,textarea.input,.search-box{
+  transition:border-color var(--m-fast),box-shadow var(--m-med) var(--m-ease),transform var(--m-fast) var(--m-ease)}
+.field:focus-within label{color:var(--gold);transition:color var(--m-fast)}
+.faq-item .faq-body{animation:mFadeUp .45s var(--m-ease-out) both}
+.side button{transition:background var(--m-fast),color var(--m-fast),transform var(--m-fast) var(--m-ease)}
+.side button:hover{transform:translateX(-3px)}
+html[dir="ltr"] .side button:hover{transform:translateX(3px)}
+tbody tr{transition:background var(--m-fast)}
+.bottom-nav button{transition:color var(--m-fast)}
+.bottom-nav button svg{transition:transform var(--m-med) var(--m-ease-spring)}
+.bottom-nav button.active svg{animation:mNavPop .5s var(--m-ease-spring)}
+.bottom-nav button:active svg{transform:scale(.85)}
+@keyframes mNavPop{0%{transform:translateY(4px) scale(.8)}60%{transform:translateY(-3px) scale(1.12)}100%{transform:none}}
+.badge{animation:mPop .45s var(--m-ease-spring)}
+.qty button{transition:transform var(--m-fast) var(--m-ease-spring),background var(--m-fast)}
+.qty button:active{transform:scale(.82)}
+.switch{transition:background var(--m-med) var(--m-ease)}
+.switch::after{transition:transform var(--m-med) var(--m-ease-spring)}
+.thumb{transition:border-color var(--m-fast),transform var(--m-med) var(--m-ease)}
+.thumb:hover{transform:translateY(-4px) scale(1.03)}
+.zoom-inner{transition:transform .45s var(--m-ease)}
+.progress span{transition:width .9s var(--m-ease)}
+.timeline li.current .dot{animation:mPulse 2s ease-in-out infinite}
+@keyframes mPulse{0%,100%{box-shadow:0 0 0 4px rgba(201,164,92,.18)}50%{box-shadow:0 0 0 9px rgba(201,164,92,.08)}}
+.chat-msg{animation:mFadeUp .4s var(--m-ease-out) both}
+.notif,.order-card{transition:transform var(--m-med) var(--m-ease),opacity var(--m-slow) var(--m-ease)}
+.order-card:hover{transform:translateY(-3px)}
+
+/* ---------- drawer / modal / toast / menu / loader ---------- */
+.drawer{animation:mDrawerIn .5s var(--m-ease-out) both}
+@keyframes mDrawerIn{from{transform:translateX(-46px);opacity:.35}to{transform:none;opacity:1}}
+html[dir="ltr"] .drawer{animation-name:mDrawerInL}
+@keyframes mDrawerInL{from{transform:translateX(46px);opacity:.35}to{transform:none;opacity:1}}
+.scrim{animation:mFadeIn .35s ease both}
+.modal-wrap{animation:mFadeIn .35s ease both}
+.modal{animation:mModalIn .55s var(--m-ease-out) both}
+@keyframes mFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes mModalIn{from{opacity:0;transform:translateY(30px) scale(.975)}to{opacity:1;transform:none}}
+.toast{animation:mToastIn .5s var(--m-ease-spring) both}
+@keyframes mToastIn{from{opacity:0;transform:translate(50%,16px) scale(.94)}to{opacity:1;transform:translate(50%,0) scale(1)}}
+html[dir="ltr"] .toast{animation-name:mToastInL}
+@keyframes mToastInL{from{opacity:0;transform:translate(-50%,16px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.full-nav{transition:opacity .45s var(--m-ease)}
+.full-nav-link{transition:opacity .55s var(--m-ease-out),transform .55s var(--m-ease-out),color var(--m-fast)}
+.loader span{animation:mLoader .75s var(--m-ease) infinite alternate;position:relative}
+.loader span::after{content:"";position:absolute;inset:-14px;border-radius:50%;
+  border:1px solid transparent;border-top-color:var(--gold2);animation:mSpin .9s linear infinite}
+@keyframes mLoader{from{transform:scale(.93);opacity:.72}to{transform:scale(1.04);opacity:1}}
+@keyframes mSpin{to{transform:rotate(360deg)}}
+.bump{animation:mBump .5s var(--m-ease-spring)}
+@keyframes mBump{30%{transform:scale(1.24) rotate(-7deg)}60%{transform:scale(.93)}}
+
+/* ---------- touch: press feedback, no hover dependence ---------- */
+@media(hover:none){
+  .btn:active,.chip:active,.cat-card:active,.card:active{transform:scale(.98)}
+  .card:hover,.steps-rail .step:hover{transform:none}
+}
+
+/* ---------- reduced motion: everything rests at v2 ---------- */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important;animation-delay:0s !important;
+    transition-duration:.001s !important;transition-delay:0s !important}
+  .reveal,.reveal-img{opacity:1;transform:none;clip-path:none}
+  .hero-photo.main img,.hero-photo.inset img{transform:none}
+  .timeline li.current .dot{animation:none !important}
+}
