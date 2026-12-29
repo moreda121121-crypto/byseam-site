@@ -1,0 +1,24 @@
+/* By.Seam v7 — English UI, Arabic policy, formula pricing */
+.brand-mark{font-family:Georgia,serif;font-style:italic}
+.formula-note{display:block;width:100%;font-size:.78rem;color:var(--muted,#6b6257);letter-spacing:.02em}
+.price-row{flex-wrap:wrap}
+.deposit-box{margin:14px 0;padding:14px;border:1.5px solid var(--line,#e3d9c8);border-radius:18px;background:rgba(255,255,255,.45)}
+.deposit-split{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:10px 0}
+.deposit-split span:first-child{background:var(--coral,#e4572e)}
+.deposit-split span:last-child{background:var(--teal,#0e7c7b)}
+.policy-sec{padding:64px 0}
+.policy-wrap{max-width:860px}
+.policy-card{background:var(--surface,#fffaf0);color:var(--ink,#241a12);border:1.5px solid var(--line,#e3d9c8);border-radius:28px;padding:clamp(24px,5vw,52px);box-shadow:0 24px 60px rgba(35,25,15,.10);text-align:right}
+.policy-card h2{font-size:clamp(2rem,6vw,3.2rem);margin:.1em 0 .5em}
+.policy-eyebrow{letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--coral,#e4572e);direction:ltr;text-align:right}
+.policy-block{padding:20px 0;border-top:1px solid var(--line,#e3d9c8)}
+.policy-block h3{margin:0 0 8px;font-size:1.3rem}
+.policy-block p{line-height:1.9;font-size:1.06rem;margin:.3em 0}
+.policy-formula{font-size:clamp(1.25rem,4vw,1.8rem)!important;font-weight:800;color:var(--teal,#0e7c7b);background:rgba(14,124,123,.08);border-radius:16px;padding:14px 18px;text-align:center}
+.policy-strip{padding:56px 0}
+.policy-strip-in{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1.5px solid var(--line,#e3d9c8);border-radius:28px;padding:clamp(22px,4vw,40px);background:linear-gradient(120deg,rgba(228,87,46,.10),rgba(14,124,123,.10))}
+.policy-strip-formula{font-size:clamp(1.6rem,4.5vw,2.6rem);font-weight:800;margin:.15em 0}
+.policy-strip-formula span{font-size:.45em;font-weight:600;color:var(--muted,#6b6257)}
+.calc-panel .summary-row{padding:6px 0}
+.footer-word{font-family:Georgia,serif;font-style:italic;text-transform:none!important}
+.brand-text strong{letter-spacing:.01em;text-transform:none;font-size:1.15rem}
