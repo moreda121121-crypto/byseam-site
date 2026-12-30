@@ -1,22 +1,24 @@
-# By.Seam (Local DEMO)
+# By.Seam
 
-Premium personal-shopping demo. **English LTR throughout; the company policy
-section (`#policy`) is in Arabic RTL** — the only Arabic on the site.
-Pricing formula everywhere: **selected price × 16 + 75 EGP per item**
-(sale price if shown, else current listed price; crossed-out/coupon ignored).
-Air shipping 10–15 days; 50% deposit to confirm, remaining on delivery.
-Fully local (`localStorage` key `byseam_v1`): no backend, no real payment,
-nothing published. Catalog items/prices are DEMO examples.
+By.Seam is a personal-shopping service for Shein UAE. A customer picks what they want from the UAE catalogue, By.Seam quotes the delivered price in Egyptian pounds, and the order is confirmed over WhatsApp.
 
-## Run
-Open `index.html`, or `python3 -m http.server 8765` → `http://localhost:8765/#home`
-Routes: `#home #shop #request #how #account #admin #checkout #track #links #policy`
-Self-test: `index.html?test=1` (20 checks).
+Live: https://byseam.pages.dev
+
+## How it works
+
+- The front end is static: HTML, CSS and vanilla JavaScript on Cloudflare Pages.
+- Prices come from a price book on a Cloudflare Worker API (`byseam-api.morida12112000.workers.dev`). The AED price of each item is set there by hand, and the cart reads from that table instead of trusting the catalogue.
+- Checkout hands the order to WhatsApp with the items and the total already filled in.
 
 ## Structure
-- `index.html` — shell, header/footer, cart drawer, modal, bottom nav
-- `css/` — layered design system; `ultimate-v9.css` = current premium/minimal system
-- `js/data.js` — 12 demo products (price = selected source price), categories, i18n
-- `js/app.js` — state, router, views, formula pricing, cart/checkout, account,
-  admin, concierge, Arabic policy view, calculator
-- `screenshots/` — headless Chromium QC captures
+
+- `index.html` - shell, header and footer, cart drawer, modal, bottom nav
+- `css/` - design system
+- `js/data.js` - catalogue, categories
+- `js/app.js` - state, router, views, cart, checkout, account, admin
+
+## Run locally
+
+    python3 -m http.server 8765
+
+Then open http://localhost:8765
