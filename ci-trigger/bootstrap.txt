@@ -1,1 +1,1 @@
-trigger 2027-01-02T02:30:21Z aptoide
+trigger 2027-01-02T02:31:26Z retry-sdk
