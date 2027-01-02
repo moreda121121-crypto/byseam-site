@@ -68,6 +68,14 @@ jobs:
             ~/.android/adb*
           key: avd-${{ runner.os }}-api34-pixel6-shein-v2
 
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bootstrap-shots
+          path: /tmp/shots
+          if-no-files-found: ignore
+
       - name: Upload cert + apk
         if: always()
         uses: actions/upload-artifact@v4
