@@ -29,17 +29,17 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Get Aurora Store (F-Droid build)
+      - name: Get SHEIN APK (Aptoide mirror, zzkko-signed)
         run: |
           set -e
-          CODE=$(curl -s https://f-droid.org/api/v1/packages/com.aurora.store \
-                 | python3 -c "import json,sys;print(json.load(sys.stdin)['suggestedVersionCode'])")
-          echo "aurora versionCode: $CODE"
-          curl -fsSL "https://f-droid.org/repo/com.aurora.store_${CODE}.apk" -o /tmp/aurora.apk
-          ls -l /tmp/aurora.apk
-          python3 -c "import zipfile;z=zipfile.ZipFile('/tmp/aurora.apk');print('apk ok,',len(z.namelist()),'entries')"
+          URL="https://pool.apk.aptoide.com/appupdater/com-zzkko-363-72477391-fa4de46ce57263576378dc2f793e2bf8.apk"
+          curl -fsSL --max-time 300 "$URL" -o /tmp/shein.apk
+          ls -l /tmp/shein.apk
+          echo "md5: $(md5sum /tmp/shein.apk | cut -d' ' -f1)"
+          test "$(md5sum /tmp/shein.apk | cut -d' ' -f1)" = "fa4de46ce57263576378dc2f793e2bf8"
+          python3 -c "import zipfile;z=zipfile.ZipFile('/tmp/shein.apk');import re;print('ABIs:',sorted(set(n.split('/')[1] for n in z.namelist() if n.startswith('lib/'))))"
 
-      - name: Boot, install Aurora, install SHEIN, save snapshot
+      - name: Boot and install SHEIN from the verified APK
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -50,13 +50,15 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
+            set -e
             adb devices
-            adb install -r /tmp/aurora.apk
-            adb shell pm list packages | grep -i aurora || true
-            python3 scripts/bootstrap_aurora.py
-            adb shell pm path com.zzkko > cert.txt
-            adb pull $(adb shell pm path com.zzkko | sed 's/package://') /tmp/shein-installed.apk || true
+            adb install -r /tmp/shein.apk
+            adb shell pm path com.zzkko | tee cert.txt
+            APK=$(adb shell pm path com.zzkko | head -1 | sed 's/package://' | tr -d '\r')
+            adb pull "$APK" /tmp/shein-installed.apk || true
             apksigner verify --print-certs /tmp/shein-installed.apk >> cert.txt 2>&1 || true
+            adb shell getprop ro.product.cpu.abilist | tee -a cert.txt
+            adb shell getprop ro.dalvik.vm.native.bridge | tee -a cert.txt
             cat cert.txt
 
       - name: Save AVD snapshot cache
@@ -66,7 +68,7 @@ jobs:
           path: |
             ~/.android/avd
             ~/.android/adb*
-          key: avd-${{ runner.os }}-api34-pixel6-shein-v2
+          key: avd-${{ runner.os }}-api34-pixel6-shein-v3
 
       - name: Upload screenshots
         if: always()
