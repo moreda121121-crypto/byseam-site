@@ -43,7 +43,19 @@ def shot(path):
 
 
 def open_cart(url):
-    sh("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", url)
+    """يفتح لينك السلة جوه تطبيق SHEIN نفسه — كروم بيتخانق معانا لو خد اللينك."""
+    sh("shell", "pm", "set-app-links", "--package", PKG, "2", "all")
+    sh("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", url, "-p", PKG)
+    time.sleep(3)
+    focus = sh("shell", "dumpsys window | grep -m1 mCurrentFocus")
+    print("focus:", focus.strip()[:140], flush=True)
+    if PKG not in focus:
+        print("SHEIN not foreground — enabling app link selection", flush=True)
+        sh("shell", "pm", "set-app-links-user-selection", "--user", "0", "--package", PKG, "true", "onelink.shein.com")
+        sh("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", url)
+        time.sleep(3)
+        focus = sh("shell", "dumpsys window | grep -m1 mCurrentFocus")
+        print("focus2:", focus.strip()[:140], flush=True)
 
 
 def swipe_up(px=900, ms=500):
