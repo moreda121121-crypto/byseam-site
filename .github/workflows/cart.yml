@@ -89,10 +89,7 @@ jobs:
             -no-snapshot-save
           script: |
             set -e
-            if ! adb shell pm path com.zzkko >/dev/null 2>&1; then
-              echo "SHEIN not in snapshot — installing"
-              adb install -r /tmp/shein.apk
-            fi
+            if ! adb shell pm path com.zzkko >/dev/null 2>&1; then echo "SHEIN not in snapshot - installing"; adb install -r /tmp/shein.apk; fi
             adb shell pm path com.zzkko
             python3 scripts/cart_reader.py --url "${{ steps.cart.outputs.url }}" --post
 
