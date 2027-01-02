@@ -68,7 +68,7 @@ jobs:
           path: |
             ~/.android/avd
             ~/.android/adb*
-          key: avd-${{ runner.os }}-api34-pixel6-shein-v1
+          key: avd-${{ runner.os }}-api34-pixel6-shein-v2
 
       - name: Boot (cold if no cache, snapshot if cached) and read the cart
         uses: reactivecircus/android-emulator-runner@v2
@@ -94,7 +94,7 @@ jobs:
           path: |
             ~/.android/avd
             ~/.android/adb*
-          key: avd-${{ runner.os }}-api34-pixel6-shein-v1
+          key: avd-${{ runner.os }}-api34-pixel6-shein-v2
 
       - name: Upload screenshots
         if: always()

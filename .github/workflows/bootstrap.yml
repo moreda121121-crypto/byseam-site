@@ -29,14 +29,15 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Get Aurora Store (official project release)
+      - name: Get Aurora Store (F-Droid build)
         run: |
           set -e
-          URL=$(curl -s https://api.github.com/repos/AuroraOSS/AuroraStore/releases/latest \
-                | python3 -c "import json,sys;d=json.load(sys.stdin);print([a['browser_download_url'] for a in d['assets'] if a['name'].endswith('.apk')][0])")
-          echo "aurora: $URL"
-          curl -sL "$URL" -o /tmp/aurora.apk
+          CODE=$(curl -s https://f-droid.org/api/v1/packages/com.aurora.store \
+                 | python3 -c "import json,sys;print(json.load(sys.stdin)['suggestedVersionCode'])")
+          echo "aurora versionCode: $CODE"
+          curl -fsSL "https://f-droid.org/repo/com.aurora.store_${CODE}.apk" -o /tmp/aurora.apk
           ls -l /tmp/aurora.apk
+          python3 -c "import zipfile;z=zipfile.ZipFile('/tmp/aurora.apk');print('apk ok,',len(z.namelist()),'entries')"
 
       - name: Boot, install Aurora, install SHEIN, save snapshot
         uses: reactivecircus/android-emulator-runner@v2
@@ -49,7 +50,9 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
+            adb devices
             adb install -r /tmp/aurora.apk
+            adb shell pm list packages | grep -i aurora || true
             python3 scripts/bootstrap_aurora.py
             adb shell pm path com.zzkko > cert.txt
             adb pull $(adb shell pm path com.zzkko | sed 's/package://') /tmp/shein-installed.apk || true
@@ -63,7 +66,7 @@ jobs:
           path: |
             ~/.android/avd
             ~/.android/adb*
-          key: avd-${{ runner.os }}-api34-pixel6-shein-v1
+          key: avd-${{ runner.os }}-api34-pixel6-shein-v2
 
       - name: Upload cert + apk
         if: always()
