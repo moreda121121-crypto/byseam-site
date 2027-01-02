@@ -1,6 +1,9 @@
 name: shein-cart-price
 
 on:
+  push:
+    branches: [ci/shein-reader]
+    paths: ['ci-trigger/cart.json']
   workflow_dispatch:
     inputs:
       cart_url:
@@ -23,9 +26,21 @@ jobs:
     timeout-minutes: 25
     env:
       PRICE_KEY: ${{ secrets.PRICE_KEY }}
-      CART_URL: ${{ inputs.cart_url || github.event.client_payload.cart_url }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Resolve cart url
+        id: cart
+        run: |
+          set -e
+          URL="${{ inputs.cart_url }}"
+          if [ -z "$URL" ]; then URL="${{ github.event.client_payload.cart_url }}"; fi
+          if [ -z "$URL" ] && [ -f ci-trigger/cart.json ]; then
+            URL=$(python3 -c "import json;print(json.load(open('ci-trigger/cart.json'))['cart_url'])")
+          fi
+          if [ -z "$URL" ]; then echo "no cart url given" >&2; exit 1; fi
+          echo "resolved: $URL"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
 
       - name: Enable KVM
         run: |
@@ -70,7 +85,7 @@ jobs:
           script: |
             set -e
             adb shell pm path com.zzkko
-            python3 scripts/cart_reader.py --url "$CART_URL" --post
+            python3 scripts/cart_reader.py --url "${{ steps.cart.outputs.url }}" --post
 
       - name: Save AVD snapshot cache
         if: always()

@@ -5,6 +5,9 @@ name: bootstrap-shein-image
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ci/shein-reader]
+    paths: ['ci-trigger/bootstrap.txt']
 
 jobs:
   bootstrap:
