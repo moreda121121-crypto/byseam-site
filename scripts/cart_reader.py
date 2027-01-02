@@ -42,16 +42,56 @@ def shot(path):
         f.write(sh("exec-out", "screencap", "-p", binary=True))
 
 
+def _tap_text(needles, tries=8):
+    import xml.etree.ElementTree as ET
+    for _ in range(tries):
+        sh("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+        xml = sh("shell", "cat", "/sdcard/ui.xml")
+        try:
+            root = ET.fromstring(xml)
+        except Exception:
+            root = None
+        if root is not None:
+            for n in root.iter("node"):
+                hay = ((n.get("text") or "") + " " + (n.get("content-desc") or "")).lower()
+                if any(k in hay for k in needles):
+                    b = re.findall(r"-?\d+", n.get("bounds") or "")
+                    if len(b) == 4:
+                        x1, y1, x2, y2 = map(int, b)
+                        print("tap %r" % hay.strip()[:30], flush=True)
+                        sh("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+                        time.sleep(2)
+                        return True
+        time.sleep(2)
+    return False
+
+
+def chrome_ready():
+    """يتخطى شاشة الترحيب بتاعة كروم — من غيرها اللينك بيتقفل في FirstRunActivity."""
+    sh("shell", "am", "set-debug-app", "--persistent", "com.android.chrome")
+    sh("shell", "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line")
+    sh("shell", "chmod 644 /data/local/tmp/chrome-command-line")
+
+
 def open_cart(url):
-    """يشغّل تطبيق SHEIN الأول، وبعدين يوجّه لينك السلة له — كروم بياخد اللينك لو التطبيق مش شغال."""
+    """يشغّل SHEIN، وبعدين يفتح لينك السلة — الصفحة بتحوّل للتطبيق لو التطبيق شغال."""
+    chrome_ready()
     sh("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
-    time.sleep(9)
+    time.sleep(8)
     shot("/tmp/shots/app_launch.png")
-    print("focus_app:", sh("shell", "dumpsys window | grep -m1 mCurrentFocus").strip()[:140], flush=True)
+    print("focus_app:", sh("shell", "dumpsys window | grep -m1 mCurrentFocus").strip()[:130], flush=True)
     sh("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", url)
     time.sleep(6)
-    shot("/tmp/shots/app_intent.png")
-    print("focus_intent:", sh("shell", "dumpsys window | grep -m1 mCurrentFocus").strip()[:140], flush=True)
+    shot("/tmp/shots/after_open.png")
+    _tap_text(["use without an account", "accept & continue", "no thanks", "not now"])
+    for i in range(7):
+        f = sh("shell", "dumpsys window | grep -m1 mCurrentFocus")
+        print("focus%d:" % i, f.strip()[:130], flush=True)
+        if PKG in f:
+            break
+        _tap_text(["open", "allow", "continue"], tries=2)
+        time.sleep(4)
+    shot("/tmp/shots/after_wait.png")
 
 
 def swipe_up(px=900, ms=500):
