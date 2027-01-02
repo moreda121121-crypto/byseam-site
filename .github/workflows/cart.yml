@@ -58,7 +58,12 @@ jobs:
       - name: Python deps
         run: python3 -m pip install --quiet pillow numpy
 
-      # التطبيق جاي جوه الـsnapshot من bootstrap.yml — مفيش APK هنا.
+      - name: Get SHEIN APK (fallback install source)
+        run: |
+          set -e
+          curl -fsSL --max-time 300 "https://pool.apk.aptoide.com/appupdater/com-zzkko-363-72477391-fa4de46ce57263576378dc2f793e2bf8.apk" -o /tmp/shein.apk
+          test "$(md5sum /tmp/shein.apk | cut -d' ' -f1)" = "fa4de46ce57263576378dc2f793e2bf8"
+          ls -l /tmp/shein.apk
 
       # ---- AVD snapshot cache: أول تشغيل بيقلع بارد ويحفظ snapshot، والباقي بيسترجع ----
       - name: Restore AVD snapshot cache
@@ -84,6 +89,10 @@ jobs:
             -no-snapshot-save
           script: |
             set -e
+            if ! adb shell pm path com.zzkko >/dev/null 2>&1; then
+              echo "SHEIN not in snapshot — installing"
+              adb install -r /tmp/shein.apk
+            fi
             adb shell pm path com.zzkko
             python3 scripts/cart_reader.py --url "${{ steps.cart.outputs.url }}" --post
 
