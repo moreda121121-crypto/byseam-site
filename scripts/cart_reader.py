@@ -109,9 +109,17 @@ def _swipe_up_screen():
 
 def prepare_app():
     """يقفل ديالوج التحديث ويحوّل المتجر للإمارات — جيتهاب آيبيه أمريكي فالتطبيق بيفتح US."""
-    for _ in range(3):
-        if not _tap(["ignore this version", "not now", "later", "no thanks"], tries=1):
-            break
+    # ديالوج ANR بتاع الـlauncher + ديالوج التحديث — لازم يتقفلوا قبل أي حاجة
+    for _ in range(8):
+        texts = " ".join((t + " " + d).lower() for t, d, _, _ in _nodes())
+        if "isn't responding" in texts or "not responding" in texts:
+            _tap(["wait"], exact=True, tries=1, wait=2.5)
+            continue
+        if _tap(["ignore this version"], tries=1, wait=2.5):
+            continue
+        if _tap(["not now", "no thanks"], tries=1, wait=2):
+            continue
+        break
     shot("/tmp/shots/prep_start.png")
     if _tap(["me"], exact=True, tries=3, wait=3):
         shot("/tmp/shots/prep_me.png")
@@ -144,8 +152,13 @@ def chrome_ready():
 def open_cart(url):
     """يشغّل SHEIN، وبعدين يفتح لينك السلة — الصفحة بتحوّل للتطبيق لو التطبيق شغال."""
     chrome_ready()
-    sh("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
-    time.sleep(9)
+    for _ in range(3):
+        sh("shell", "am", "start", "-n", PKG + "/com.zzkko.bussiness.login.ui.MainTabsActivity")
+        time.sleep(6)
+        if PKG in sh("shell", "dumpsys window | grep -m1 mCurrentFocus"):
+            break
+        sh("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+        time.sleep(5)
     prepare_app()
     shot("/tmp/shots/app_launch.png")
     print("focus_app:", sh("shell", "dumpsys window | grep -m1 mCurrentFocus").strip()[:130], flush=True)
