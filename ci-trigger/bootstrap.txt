@@ -1,1 +1,1 @@
-trigger 2027-01-02T02:20:49Z run4 spoof
+trigger 2027-01-02T02:30:21Z aptoide
