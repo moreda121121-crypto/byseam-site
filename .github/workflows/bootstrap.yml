@@ -1,0 +1,73 @@
+name: bootstrap-shein-image
+
+# مرة واحدة: يقلع إيموليتور بارد، يثبت Aurora Store، يثبت SHEIN منه،
+# يطبع بصمة الشهادة، ويحفظ AVD snapshot عشان كل الجلسات الجاية تبدأ والتطبيق جاهز.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Get Aurora Store (official project release)
+        run: |
+          set -e
+          URL=$(curl -s https://api.github.com/repos/AuroraOSS/AuroraStore/releases/latest \
+                | python3 -c "import json,sys;d=json.load(sys.stdin);print([a['browser_download_url'] for a in d['assets'] if a['name'].endswith('.apk')][0])")
+          echo "aurora: $URL"
+          curl -sL "$URL" -o /tmp/aurora.apk
+          ls -l /tmp/aurora.apk
+
+      - name: Boot, install Aurora, install SHEIN, save snapshot
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb install -r /tmp/aurora.apk
+            python3 scripts/bootstrap_aurora.py
+            adb shell pm path com.zzkko > cert.txt
+            adb pull $(adb shell pm path com.zzkko | sed 's/package://') /tmp/shein-installed.apk || true
+            apksigner verify --print-certs /tmp/shein-installed.apk >> cert.txt 2>&1 || true
+            cat cert.txt
+
+      - name: Save AVD snapshot cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.android/avd
+            ~/.android/adb*
+          key: avd-${{ runner.os }}-api34-pixel6-shein-v1
+
+      - name: Upload cert + apk
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shein-identity
+          path: |
+            cert.txt
+            /tmp/shein-installed.apk
+          if-no-files-found: ignore
