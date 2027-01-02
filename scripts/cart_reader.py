@@ -66,6 +66,74 @@ def _tap_text(needles, tries=8):
     return False
 
 
+def _nodes():
+    import xml.etree.ElementTree as ET
+    sh("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+    xml = sh("shell", "cat", "/sdcard/ui.xml")
+    out = []
+    try:
+        root = ET.fromstring(xml)
+    except Exception:
+        return out
+    for n in root.iter("node"):
+        b = re.findall(r"-?\d+", n.get("bounds") or "")
+        if len(b) != 4:
+            continue
+        x1, y1, x2, y2 = map(int, b)
+        out.append(((n.get("text") or "").strip(), (n.get("content-desc") or "").strip(),
+                    (x1 + x2) // 2, (y1 + y2) // 2))
+    return out
+
+
+def _tap(needles, exact=False, tries=3, wait=2.0):
+    for _ in range(tries):
+        for text, desc, cx, cy in _nodes():
+            hay = (text + " " + desc).lower().strip()
+            if not hay:
+                continue
+            for nd in needles:
+                nd = nd.lower()
+                if (hay == nd) if exact else (nd in hay):
+                    print("tap %r at %s,%s" % (hay[:34], cx, cy), flush=True)
+                    sh("shell", "input", "tap", str(cx), str(cy))
+                    time.sleep(wait)
+                    return True
+        time.sleep(1.5)
+    return False
+
+
+def _swipe_up_screen():
+    sh("shell", "input", "swipe", "540", "1700", "540", "900", "300")
+    time.sleep(1.5)
+
+
+def prepare_app():
+    """يقفل ديالوج التحديث ويحوّل المتجر للإمارات — جيتهاب آيبيه أمريكي فالتطبيق بيفتح US."""
+    for _ in range(3):
+        if not _tap(["ignore this version", "not now", "later", "no thanks"], tries=1):
+            break
+    shot("/tmp/shots/prep_start.png")
+    if _tap(["me"], exact=True, tries=3, wait=3):
+        shot("/tmp/shots/prep_me.png")
+    _tap(["settings"], tries=3, wait=3)
+    shot("/tmp/shots/prep_settings.png")
+    got = False
+    for _ in range(4):
+        if _tap(["country/region", "country / region", "country & region", "region"], tries=1, wait=3):
+            got = True
+            break
+        _swipe_up_screen()
+    shot("/tmp/shots/prep_country.png")
+    if got:
+        for _ in range(8):
+            if _tap(["united arab emirates", "uae", "الإمارات"], tries=1, wait=3):
+                break
+            _swipe_up_screen()
+        shot("/tmp/shots/prep_uae.png")
+        _tap(["confirm", "ok", "save", "done", "apply", "yes"], tries=1, wait=3)
+    shot("/tmp/shots/prep_done.png")
+
+
 def chrome_ready():
     """يتخطى شاشة الترحيب بتاعة كروم — من غيرها اللينك بيتقفل في FirstRunActivity."""
     sh("shell", "am", "set-debug-app", "--persistent", "com.android.chrome")
@@ -77,7 +145,8 @@ def open_cart(url):
     """يشغّل SHEIN، وبعدين يفتح لينك السلة — الصفحة بتحوّل للتطبيق لو التطبيق شغال."""
     chrome_ready()
     sh("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
-    time.sleep(8)
+    time.sleep(9)
+    prepare_app()
     shot("/tmp/shots/app_launch.png")
     print("focus_app:", sh("shell", "dumpsys window | grep -m1 mCurrentFocus").strip()[:130], flush=True)
     sh("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", url)
